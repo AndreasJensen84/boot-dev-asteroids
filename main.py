@@ -2,37 +2,56 @@ import pygame
 import constants
 from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 
 def main():
     pygame.init()
     screen = pygame.display.set_mode((constants.SCREEN_WIDTH, constants.SCREEN_HEIGHT))
-    
+
     clock = pygame.time.Clock()
-    dt = 0
+    dt = 0  # Delta time: seconds elapsed since last frame
+
+    # Groups that track all game objects
+    updatable = pygame.sprite.Group()  # Objects that have an update() method
+    drawable = pygame.sprite.Group()   # Objects that have a draw() method
+    asteroids = pygame.sprite.Group()
+
+    # Register groups so Player auto-joins them on creation
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable,)
+
+    # Spawn the player in the center of the screen
     player = Player(constants.SCREEN_WIDTH / 2, constants.SCREEN_HEIGHT / 2)
-        
+    asteroid_field = AsteroidField()
     
+    
+    # Main game loop
     while True:
         log_state()
-        for event in pygame.event.get():
-            pass
+
+        # Clear the screen each frame
         screen.fill("black")
-        player.draw(screen)
+
+        # Update all game objects (physics, movement, etc.)
+        updatable.update(dt)
+
+        # Draw all game objects to the screen
+        for obj in drawable:
+            obj.draw(screen)
+
+        # Push the frame to the display
         pygame.display.flip()
-        dt = clock.tick(60) / 1000  # Convert milliseconds to seconds
-        #print(f"{dt}")
-        
-        
+
+        # Cap at 60 FPS and get time since last frame in seconds
+        dt = clock.tick(60) / 1000
+
+        # Handle window/input events
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
-        
-        
-        
-    print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
-    print(f"Screen width: {constants.SCREEN_WIDTH}")
-    print(f"Screen height: {constants.SCREEN_HEIGHT}")
 
 
 if __name__ == "__main__":
