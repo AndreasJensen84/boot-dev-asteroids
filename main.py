@@ -1,9 +1,12 @@
+import sys
 import pygame
 import constants
 from logger import log_state
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
+from logger import log_event
+from shot import Shot
 
 
 def main():
@@ -17,11 +20,13 @@ def main():
     updatable = pygame.sprite.Group()  # Objects that have an update() method
     drawable = pygame.sprite.Group()   # Objects that have a draw() method
     asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
 
     # Register groups so Player auto-joins them on creation
     Player.containers = (updatable, drawable)
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = (updatable,)
+    Shot.containers = (shots, updatable, drawable)
 
     # Spawn the player in the center of the screen
     player = Player(constants.SCREEN_WIDTH / 2, constants.SCREEN_HEIGHT / 2)
@@ -37,6 +42,18 @@ def main():
 
         # Update all game objects (physics, movement, etc.)
         updatable.update(dt)
+        
+        for asteroid in asteroids:
+            for shot in shots:
+                if asteroid.collides_with(shot):
+                    log_event("asteroid_shot")
+                    asteroid.split()
+                    shot.kill()
+            
+            if player.collides_with(asteroid):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
 
         # Draw all game objects to the screen
         for obj in drawable:

@@ -11,3 +11,6 @@ wheels/
 
 # Manual added
 game_state.jsonl
+
+# Ignore Logs
+game_events.jsonl
